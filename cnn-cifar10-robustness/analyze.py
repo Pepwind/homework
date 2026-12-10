@@ -125,9 +125,10 @@ def save_figure(fig, output, name):
 def robustness_figure(stats, output):
     fig, axes = plt.subplots(2, 2, figsize=(10.0, 6.3), sharex=True, sharey=True)
     keys = tuple(LEVELS)
+    conditions = [case_key(*condition) for condition in CASES]
     minimum = min(
-        stats[group][case_key(kind, level)]["mean"] - stats[group][case_key(kind, level)]["sd"]
-        for group in GROUPS for kind in keys for level in range(4)
+        stats[group][key]["mean"] - stats[group][key]["sd"]
+        for group in GROUPS for key in conditions
     )
     maximum = max(stats[group]["clean"]["mean"] + stats[group]["clean"]["sd"] for group in GROUPS)
     for ax, kind in zip(axes.flat, keys):
@@ -136,7 +137,9 @@ def robustness_figure(stats, output):
             title += "（训练未见）"
         ax.set_title(title, loc="left", pad=8, weight="bold")
         for group in GROUPS:
-            points = [stats[group][case_key(kind, level)] for level in range(4)]
+            points = [stats[group]["clean"]] + [
+                stats[group][case_key(kind, level)] for level in range(1, 4)
+            ]
             ax.errorbar(
                 range(4), [point["mean"] for point in points], yerr=[point["sd"] for point in points],
                 color=COLORS[group], marker=MARKERS[group], capsize=3, lw=1.7, ms=4,
